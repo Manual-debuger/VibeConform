@@ -74,9 +74,10 @@ GoReleaser now stamps the version from `{{ .Tag }}` instead of
 `{{ .Version }}`, so the binaries print the tag with its leading `v`, as
 `go install …@<tag>` builds do.
 
-## Amendment (2026-11-30, proposed): the end of the alpha
+## Amendment (2026-11-30): the end of the alpha
 
-Status: proposed. It is not in force until a person approves it.
+Status: accepted (2026-11-30, PR #259). `v0.16.0-alpha.1` is the first
+candidate it applies to.
 
 ### Context
 
