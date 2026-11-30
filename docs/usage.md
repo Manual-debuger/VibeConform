@@ -34,7 +34,7 @@ page, check the checksum before you unpack anything, and put the binary
 on `PATH`:
 
 ```bash
-v=v0.12.0-alpha.1
+v=v0.16.0-alpha.1
 gh release download "$v" --repo Manual-debuger/VibeConform \
   --pattern "vibe-guard_${v#v}_linux_amd64.tar.gz" --pattern checksums.txt
 sha256sum --check --ignore-missing checksums.txt
@@ -69,8 +69,8 @@ For teams that do not allow prebuilt binaries, and for a commit that has
 no tag. `go install` builds a tag (or any commit) from the module proxy:
 
 ```bash
-go install github.com/Manual-debuger/VibeConform/cmd/vibe@v0.12.0-alpha.1
-go install github.com/Manual-debuger/VibeConform/cmd/vibe-guard@v0.12.0-alpha.1
+go install github.com/Manual-debuger/VibeConform/cmd/vibe@v0.16.0-alpha.1
+go install github.com/Manual-debuger/VibeConform/cmd/vibe-guard@v0.16.0-alpha.1
 ```
 
 The binaries go to `$GOPATH/bin` (usually `~/go/bin`). `@latest` also
@@ -80,7 +80,7 @@ pre-release. Pin an exact tag where the version matters.
 `go run` fetches and runs without leaving a binary behind:
 
 ```bash
-go run github.com/Manual-debuger/VibeConform/cmd/vibe@v0.12.0-alpha.1 --help
+go run github.com/Manual-debuger/VibeConform/cmd/vibe@v0.16.0-alpha.1 --help
 ```
 
 From a checkout:
@@ -106,9 +106,9 @@ SHA (C-02):
 
 ```yaml
 - name: Install vibe
-  uses: Manual-debuger/VibeConform@<commit SHA> # v0.12.0-alpha.1
+  uses: Manual-debuger/VibeConform@<commit SHA> # v0.16.0-alpha.1
   with:
-    version: v0.12.0-alpha.1
+    version: v0.16.0-alpha.1
 - name: vibe audit
   run: vibe audit --repo-root .
 ```
@@ -1022,8 +1022,8 @@ waivers:
   SHOULD rule (a MUST rule is always required), listed once, and with no
   waiver, expired or not: a waiver lets a SHOULD rule fail, `require`
   makes it count. Without `require`, the verdict counts MUST rules only.
-  The first vibe release after v0.14.0-alpha.1 reads `require`; an
-  earlier vibe rejects it as an unknown field.
+  vibe v0.15.0-alpha.1 and later read `require`; an earlier vibe
+  rejects it as an unknown field.
 - **The guard set.** A-01, A-02, A-03, A-04 and A-08 hold the agent
   guard (see "The agent guard"). Under contract 2.1.0 they are SHOULD
   rules; under 1.x they are MUST (spec 0074, ADR 0029). To hold the
