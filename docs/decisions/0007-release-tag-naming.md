@@ -73,3 +73,72 @@ a tag decides the release, so ask before each tag push.
 GoReleaser now stamps the version from `{{ .Tag }}` instead of
 `{{ .Version }}`, so the binaries print the tag with its leading `v`, as
 `go install …@<tag>` builds do.
+
+## Amendment (2026-11-30, proposed): the end of the alpha
+
+Status: proposed. It is not in force until a person approves it.
+
+### Context
+
+Every tag from `v0.1.0-alpha.1` to `v0.15.0-alpha.1` is a pre-release.
+The Decision says a tag moves off `-alpha.N` "only once there's a real
+stability signal", but it does not say what that signal is. Nobody can
+tell when a cut stops being an alpha. Between 2026-10-19 and 2026-11-30
+the contract went from 1.0.0 to 2.1.0, with one MAJOR, and the only
+pilot in a real team repository ran on 1.0.0.
+
+### Decision
+
+1. **Two kinds of tag while major is `0`.**
+   - `vX.Y.0-alpha.N` is a preview. Anything can change.
+   - `vX.Y.Z` with no suffix is a release. GitHub shows it as "Latest
+     release", and `go install …@latest` resolves to it.
+
+   This repository does not use `-beta.N`. A 0.x release is the beta.
+   `-rc.N` is not used either: the candidate for a release is its last
+   `-alpha.N`.
+2. **What a release promises.** The contract keeps its own semver
+   (spec 0051, "Versioning"). The promises below are about `vibe` and
+   `vibe-guard`:
+   - A PATCH release (`vX.Y.Z`, Z > 0) has no breaking change.
+   - A breaking change goes in the next MINOR (`vX.(Y+1).0`), and its
+     release notes name each break and how to move past it. A breaking
+     change is one that makes a `vibe.yaml`, a CLI call, an exit code,
+     a field of the JSON report or a setup action input that worked
+     with the previous release fail or mean something else, or that
+     drops a contract MAJOR the previous release supported.
+   - A contract MAJOR, such as issue #50, can ship in a 0.x MINOR.
+3. **The gate for a release.** A `vX.Y.0` tag goes on the commit of a
+   candidate `vX.Y.0-alpha.N` only when all of these hold:
+   1. **Dogfood.** This repository and `examples/` pin the candidate,
+      and `Contract / audit` and `Examples` pass with it.
+   2. **An adopter.** At least one repository outside this one is
+      upgraded to the candidate with the setup skill's upgrade flow.
+      Its CI runs `vibe audit` with the candidate, and the verdict is
+      conformant. Each finding is classified as in the contract v1
+      pilot report (contract change, skill change or no change), and
+      no contract change is still open.
+   3. **Soak.** The candidate was published at least 7 days before.
+      In that time, only fixes and documentation landed on `main`. A
+      change of any other kind needs a new candidate.
+   4. **Release notes.** They name every breaking change since the
+      previous release, or say that there is none.
+
+   A PATCH release needs only gate 1 and gate 4.
+4. **The banner.** `README.md` says "alpha" until the first release,
+   then "beta" until `v1.0.0`. This replaces "pre-alpha/pre-beta" in the
+   Decision: major stays `0` while the banner says alpha or beta.
+5. **`v1.0.0` is still a later decision.** A known contract MAJOR that
+   has not shipped, such as issue #50, is one reason to wait for it.
+
+### Consequences
+
+- Nothing checks the gate. It is a list that the person who pushes the
+  tag works through, as the rest of this ADR is.
+- After the first release, `go install …@latest` gets the latest release
+  and not a newer `-alpha.N`. A person who wants a preview names its
+  tag.
+- An adopter who pins a release can take a PATCH without reading the
+  release notes. A MINOR still asks them to read the notes.
+- The adopter gate needs a repository whose owner agrees to upgrade
+  before each release. Without one, no release can be cut.
