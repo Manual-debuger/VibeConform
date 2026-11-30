@@ -35,7 +35,7 @@ env:
   # The release the examples' audit.yml and settings.json name in place
   # of the references' {{VIBE_VERSION}}; the GitLab job renders the
   # reference .gitlab-ci.yml with it too.
-  VIBE_RELEASE: "v0.14.0-alpha.1"
+  VIBE_RELEASE: "v0.16.0-alpha.1"
 
 jobs:
   audit:
@@ -98,19 +98,22 @@ jobs:
           go build -o "$RUNNER_TEMP/bin/vibe-guard$(go env GOEXE)" ./cmd/vibe-guard
           echo "$RUNNER_TEMP/bin" >> "$GITHUB_PATH"
       # The examples follow the references, so the SHOULD rules of
-      # contract 1.2.0 pass too (spec 0061). The copy's vibe.yaml requires
-      # them (spec 0063), so the verdict counts them like MUST rules: A-09
-      # applies, since every example declares agents: [claude], and V-05
-      # applies in the examples with a Python component. A required rule
-      # that is not applicable is accepted, so V-05 passes the TypeScript
-      # example. The examples' own vibe.yaml files follow the references,
-      # which do not add require.
+      # contract 2.1.0 pass too (spec 0061). Like the references, each
+      # example's vibe.yaml requires the guard set (spec 0074). The copy
+      # adds the other SHOULD rules to that require list (spec 0063), so
+      # the verdict counts them like MUST rules: A-09 applies, since every
+      # example declares agents: [claude], and V-05 applies in the
+      # examples with a Python component. A required rule that is not
+      # applicable is accepted, so V-05 passes the TypeScript example.
+      # vibe.yaml may hold one require key only, and A-09 needs the guard
+      # set beside it, so the step extends the list and checks the result.
       - name: Copy the example into a fresh Git repository
         run: |
           copy="$RUNNER_TEMP/example"
           cp -R "examples/$EXAMPLE" "$copy"
           cd "$copy"
-          printf 'require: [V-05, V-06, V-07, V-08, A-09]\n' >> vibe.yaml
+          sed -i 's/^require: \[A-01, A-02, A-03, A-04, A-08\]$/require: [A-01, A-02, A-03, A-04, A-08, V-05, V-06, V-07, V-08, A-09]/' vibe.yaml
+          grep -qx 'require: \[A-01, A-02, A-03, A-04, A-08, V-05, V-06, V-07, V-08, A-09\]' vibe.yaml
           git init -q -b main
           git add -A
           git -c user.email=ci@example.com -c user.name=ci commit -q -m "example copy"
