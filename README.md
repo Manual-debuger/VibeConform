@@ -1,11 +1,15 @@
 # VibeConform
 
-> **Status: pre-alpha.** `vibe audit` checks a repository against
-> contract 2.1.0, or 1.2.0 for one that declares 1.x (spec 0051, spec
-> 0061, spec 0072, spec 0074), and this repository is gated by
-> its own audit in CI (`Contract / audit`). The template-sync system (`vibe
-> sync`, standards, `.vibe/state.yaml`) was removed in spec 0059;
-> v0.13.x is the last release that has it. To move a repository off it,
+> **Status: alpha.** Every release so far is an `-alpha.N` pre-release:
+> the contract, the CLI and `vibe.yaml` can still change between
+> releases in ways that break a repository (ADR 0007).
+>
+> `vibe audit` checks a repository against contract 2.1.0, or 1.2.0 for
+> one that declares 1.x (spec 0051, spec 0061, spec 0072, spec 0074),
+> and this repository is gated by its own audit in CI
+> (`Contract / audit`). The template-sync system (`vibe sync`,
+> standards, `.vibe/state.yaml`) was removed in spec 0059; v0.13.x is
+> the last release that has it. To move a repository off it,
 > see [Leaving the template-sync system](docs/usage.md#leaving-the-template-sync-system).
 
 ## What VibeConform is
