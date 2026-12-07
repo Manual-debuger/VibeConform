@@ -75,7 +75,7 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
       - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       # task and gitleaks, for the secrets task in verify.
@@ -156,7 +156,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - name: Install uv
         if: matrix.example != 'typescript'
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       # task and gitleaks (for the secrets task in verify), and the Go
@@ -237,7 +237,7 @@ jobs:
         with:
           go-version: ${{ env.GO_VERSION }}
       - name: Install uv
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       # task only: no gitleaks (see above).
@@ -318,7 +318,7 @@ jobs:
           node-version: ${{ env.NODE_VERSION }}
       - name: Install uv
         if: matrix.example != 'typescript'
-        uses: astral-sh/setup-uv@1db35dd8eee11c5894872e0b383ae6c406cf738d # v10.4.0
+        uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
         with:
           python-version: ${{ env.PYTHON_VERSION }}
       # task and gitleaks (for the secrets task in verify), and the Go
