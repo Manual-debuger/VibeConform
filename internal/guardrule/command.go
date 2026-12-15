@@ -81,6 +81,12 @@ type Word struct {
 	// Quoted is true when some part of the word was quoted. A quoted
 	// PowerShell word is never a parameter.
 	Quoted bool
+	// Pattern is true when the Bash word holds an unquoted file-name
+	// pattern (*, ?, or a bracket expression), which Bash replaces with
+	// the names of matching files. It is kept apart from Unknown: an
+	// Unknown word is a possible flag, and an argument pattern such as
+	// *.tmp names files.
+	Pattern bool
 
 	// block is a PowerShell script block ({ … }). Its commands are
 	// already found; it is not a string to parse again.
@@ -171,9 +177,12 @@ func (s ScriptSource) String() string {
 	return fmt.Sprintf("ScriptSource(%d)", int(s))
 }
 
-// Dynamic reports whether the command name holds an expansion, so that
-// what runs is not known (guard-internal rule dynamic-command).
-func (c Command) Dynamic() bool { return len(c.Words) > 0 && !c.Words[0].Literal }
+// Dynamic reports whether the command name holds an expansion or a
+// file-name pattern, so that what runs is not known (guard-internal rule
+// dynamic-command).
+func (c Command) Dynamic() bool {
+	return len(c.Words) > 0 && (!c.Words[0].Literal || c.Words[0].Pattern)
+}
 
 // Name is the command name as a program name: its last path element,
 // lower-cased, without a trailing ".exe". It is "" when there is no

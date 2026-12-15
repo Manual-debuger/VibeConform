@@ -97,10 +97,14 @@ func bashWord(w *syntax.Word) Word {
 		out.Literal, out.Unknown = false, true
 	}
 	var b strings.Builder
+	bracketOpen := false
 	for _, part := range w.Parts {
 		switch p := part.(type) {
 		case *syntax.Lit:
 			b.WriteString(Unescape(p.Value, false))
+			if hasPattern(p.Value, &bracketOpen) {
+				out.Pattern = true
+			}
 		case *syntax.SglQuoted:
 			out.Quoted = true
 			if p.Dollar {
@@ -125,6 +129,31 @@ func bashWord(w *syntax.Word) Word {
 	}
 	out.Text = b.String()
 	return out
+}
+
+// hasPattern reports whether unquoted literal text holds a file-name
+// pattern Bash expands: a * or ?, or a ] that closes an unquoted [ of
+// the same word. bracketOpen carries that [ from one literal part of the
+// word to the next. A [ that no ] closes is literal, as the [ command
+// is. A backslash quotes the character after it. Bash reads a ] right
+// after [ or [! as a member of the set, so []m is literal to Bash but a
+// pattern here: the error is on the side of refusing.
+func hasPattern(s string, bracketOpen *bool) bool {
+	for i := 0; i < len(s); i++ {
+		switch s[i] {
+		case '\\':
+			i++
+		case '*', '?':
+			return true
+		case '[':
+			*bracketOpen = true
+		case ']':
+			if *bracketOpen {
+				return true
+			}
+		}
+	}
+	return false
 }
 
 // expandsBraces reports whether a word split by syntax.SplitBraces holds
