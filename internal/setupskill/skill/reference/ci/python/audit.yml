@@ -67,7 +67,7 @@ jobs:
           curl -fsSL --retry 3 -o "$dir/$asset" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$asset"
           echo "$sum  $dir/$asset" | sha256sum -c -
           case "$asset" in
-            *.zip) ARCHIVE="$dir/$asset" DEST="$dir" pwsh -NoProfile -NonInteractive -Command 'Expand-Archive -LiteralPath $env:ARCHIVE -DestinationPath $env:DEST -Force' ;;
+            *.zip) ARCHIVE="$dir/$asset" DEST="$dir" pwsh -NoProfile -NonInteractive -Command "Expand-Archive -LiteralPath \$env:ARCHIVE -DestinationPath \$env:DEST -Force" ;;
             *) tar -xzf "$dir/$asset" -C "$dir" gitleaks ;;
           esac
           echo "$dir" >> "$GITHUB_PATH"
