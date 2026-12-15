@@ -135,7 +135,9 @@ func bashWord(w *syntax.Word) Word {
 // pattern Bash expands: a * or ?, or a ] that closes an unquoted [ of
 // the same word. bracketOpen carries that [ from one literal part of the
 // word to the next. A [ that no ] closes is literal, as the [ command
-// is. A backslash quotes the character after it.
+// is. A backslash quotes the character after it. Bash reads a ] right
+// after [ or [! as a member of the set, so []m is literal to Bash but a
+// pattern here: the error is on the side of refusing.
 func hasPattern(s string, bracketOpen *bool) bool {
 	for i := 0; i < len(s); i++ {
 		switch s[i] {

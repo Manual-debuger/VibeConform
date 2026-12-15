@@ -1532,8 +1532,10 @@ shouldn't:
   and other hook managers' switches all run.
 - **Some commands are not read:** `cmd /c`, `Start-Process`, shell
   aliases, and glob expansion into flag-like file names: with a file
-  named `--force`, `git push --forc[e]` is a force push. A pattern in
-  the command name (`[r]m -rf build`) is refused (spec 0075).
+  named `--force`, `git push --forc[e]` is a force push. An `eval`
+  argument that expands, by a variable or a file-name pattern, into
+  text `eval` then runs as code (`eval echo $x`, `eval echo *`) is not
+  read either.
 
 **Checking it fires.** No automated check can see an agent's own hook
 dispatch. The manual canary: ask the agent to run

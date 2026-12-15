@@ -77,6 +77,11 @@ without the fix.
     command is not a pattern.
   - Quoted text never makes a pattern.
 
+  The scan errs toward refusing. Bash reads a `]` right after `[` or
+  `[!` as a member of the set, so `[]m` is literal to Bash, but the
+  guard refuses it. `env -S '[r]m …'` is refused too, though `env -S`
+  does not expand patterns: the split words are read as Bash words.
+
   Extended patterns (`+(…)`, `@(…)`, `!(…)`) already make the word
   Unknown, as the parser gives them their own node.
 - **A new word field.** `Word` gains a field that says the word holds
@@ -106,8 +111,10 @@ without the fix.
   decision and check the decision and rule ID. Prior art: the
   `dynamic: …` cases (`c=rm; $c -rf build`, `eval "$cmd"`).
 - Refused under `dynamic-command`:
-  - `[r]m -rf build`, `r[m] -rf build`, `r? -rf build`, `r* -rf build`
-  - `sudo [r]m -rf build`, `env [r]m -rf build`, `xargs [r]m -rf`,
+  - `[r]m -rf build`, `r[m] -rf build`, `r? -rf build`, `r* -rf build`,
+    `./scripts/*.sh`
+  - `sudo [r]m -rf build`, `env [r]m -rf build`,
+    `command [r]m -rf build`, `xargs [r]m -rf`,
     `find . -exec [r]m -rf {} +`
   - `bash -c '[r]m -rf build'`, `eval '[r]m -rf build'`
 - Allowed:
@@ -123,6 +130,11 @@ without the fix.
 - File-name patterns in arguments (`git push --forc[e]` with a file
   named `--force`). They stay a documented gap: refusing them would
   refuse `rm *.tmp`.
+- An `eval` argument that expands into code. Bash expands
+  `eval echo *` before `eval` parses the result, so a file named
+  `x;rm -rf build` becomes a command. `eval echo $x` has the same gap
+  on `main` with a variable. Both are listed in `docs/usage.md`'s
+  known gaps.
 - PowerShell wildcards.
 - Adding these cases to the contract's guard corpus. That would change
   what every adopter's guard must refuse: a contract change of its

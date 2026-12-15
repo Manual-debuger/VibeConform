@@ -83,9 +83,9 @@ type Word struct {
 	Quoted bool
 	// Pattern is true when the Bash word holds an unquoted file-name
 	// pattern (*, ?, or a bracket expression), which Bash replaces with
-	// the names of matching files. Only Command.Dynamic reads it: as an
-	// argument, a pattern such as *.tmp names files, and reading it as
-	// Unknown would make it a possible flag.
+	// the names of matching files. It is kept apart from Unknown: an
+	// Unknown word is a possible flag, and an argument pattern such as
+	// *.tmp names files.
 	Pattern bool
 
 	// block is a PowerShell script block ({ … }). Its commands are

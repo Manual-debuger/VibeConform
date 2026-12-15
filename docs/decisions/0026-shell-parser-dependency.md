@@ -67,6 +67,12 @@ generates already runs it.
   It is upgraded like any dependency, by a reviewed update-bot pull
   request, and the fixture tests of every "called" rule run on it.
 
+  > **Note (2026-12-15):** v3.15.0 came in with spec 0075, not through
+  > its update-bot pull request (#263). It parses `r[m]` as a command
+  > name, which `vibe-guard` had refused only as a parse failure, so
+  > the upgrade had to land together with the guard change that
+  > refuses it.
+
 ## Alternatives considered
 
 - **Split on whitespace and `&&`/`;`.** It cannot follow quotes,
