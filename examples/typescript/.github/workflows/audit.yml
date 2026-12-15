@@ -41,7 +41,7 @@ jobs:
         uses: go-task/setup-task@a00fbb05ce67b35648be3c78cbc9fd85354c757e # v2.2.0
         with:
           version: 3.53.1
-      # The setup action installs vibe and vibe-guard v0.16.0-alpha.1 from
+      # The setup action installs vibe and vibe-guard v0.16.0-alpha.2 from
       # the release and checks the archives against its checksums.txt.
       # version must be an exact release such as v0.12.0-alpha.1, never
       # latest: the action refuses it. Where this file says latest (it came
@@ -52,7 +52,7 @@ jobs:
       # source (auto: the release for a release version), verify-attestation
       # (false) and checksums (the release's own). Replace the zeros with the
       # commit SHA of that release tag:
-      #   git ls-remote https://github.com/Manual-debuger/VibeConform refs/tags/v0.16.0-alpha.1
+      #   git ls-remote https://github.com/Manual-debuger/VibeConform refs/tags/v0.16.0-alpha.2
       # gitleaks for the secrets task in verify: a pinned release, checked
       # against its SHA-256 before it runs.
       - name: Install gitleaks
@@ -74,8 +74,8 @@ jobs:
           esac
           echo "$dir" >> "$GITHUB_PATH"
       - name: Install vibe and vibe-guard
-        uses: Manual-debuger/VibeConform@0226133f20899afd0711089c723074471d0c77c3 # v0.16.0-alpha.1
+        uses: Manual-debuger/VibeConform@cb01a6aac39d3ba4009ee8f3435134df9310fd12 # v0.16.0-alpha.2
         with:
-          version: "v0.16.0-alpha.1"
+          version: "v0.16.0-alpha.2"
       - name: vibe audit
         run: vibe audit
