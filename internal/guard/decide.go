@@ -171,7 +171,7 @@ func (g *Guard) decideCommand(t gr.Target) Decision { //nolint:gocognit // basel
 		c := &cmds[i]
 		if c.Dynamic() {
 			return Decision{Outcome: Deny, Lifted: d.Lifted, Finding: &Finding{Rule: gr.IDDynamicCommand,
-				Why: "the command name holds an expansion, so what runs is not known", Command: c}}
+				Why: "the command name holds an expansion or a file-name pattern, so what runs is not known", Command: c}}
 		}
 		// A shell that runs its standard input runs a script the guard
 		// cannot see (curl … | bash). A here-document's script is parsed

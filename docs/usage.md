@@ -1531,7 +1531,9 @@ shouldn't:
   beforehand, an assignment on a line of its own (`export LEFTHOOK=0`),
   and other hook managers' switches all run.
 - **Some commands are not read:** `cmd /c`, `Start-Process`, shell
-  aliases, and glob expansion into flag-like file names.
+  aliases, and glob expansion into flag-like file names: with a file
+  named `--force`, `git push --forc[e]` is a force push. A pattern in
+  the command name (`[r]m -rf build`) is refused (spec 0075).
 
 **Checking it fires.** No automated check can see an agent's own hook
 dispatch. The manual canary: ask the agent to run
@@ -1661,8 +1663,10 @@ are read the same way, to find the script it runs:
 It **fails closed**: a command that does not parse
 (`parse-error`), a payload that is not JSON or lacks its field
 (`payload-error`), an invalid `policy.json` (`policy-error`) and a command
-name built from an expansion (`dynamic-command`, also `curl … | bash`)
-are refused. These IDs take no exception.
+name built from an expansion or a Bash file-name pattern
+(`dynamic-command`: `$c -rf build`, `[r]m -rf build`, `./bin/*`, also
+`curl … | bash`) are refused. These IDs take no exception. A pattern in
+an argument (`rm *.tmp`) is not read as one.
 
 **`policy.json` version 2.** `vibe-guard` reads only
 `.claude/hooks/policy.json`, never `policy.local.json`:
