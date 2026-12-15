@@ -34,7 +34,7 @@ page, check the checksum before you unpack anything, and put the binary
 on `PATH`:
 
 ```bash
-v=v0.16.0-alpha.1
+v=v0.16.0-alpha.2
 gh release download "$v" --repo Manual-debuger/VibeConform \
   --pattern "vibe-guard_${v#v}_linux_amd64.tar.gz" --pattern checksums.txt
 sha256sum --check --ignore-missing checksums.txt
@@ -69,8 +69,8 @@ For teams that do not allow prebuilt binaries, and for a commit that has
 no tag. `go install` builds a tag (or any commit) from the module proxy:
 
 ```bash
-go install github.com/Manual-debuger/VibeConform/cmd/vibe@v0.16.0-alpha.1
-go install github.com/Manual-debuger/VibeConform/cmd/vibe-guard@v0.16.0-alpha.1
+go install github.com/Manual-debuger/VibeConform/cmd/vibe@v0.16.0-alpha.2
+go install github.com/Manual-debuger/VibeConform/cmd/vibe-guard@v0.16.0-alpha.2
 ```
 
 The binaries go to `$GOPATH/bin` (usually `~/go/bin`). `@latest` also
@@ -80,7 +80,7 @@ pre-release. Pin an exact tag where the version matters.
 `go run` fetches and runs without leaving a binary behind:
 
 ```bash
-go run github.com/Manual-debuger/VibeConform/cmd/vibe@v0.16.0-alpha.1 --help
+go run github.com/Manual-debuger/VibeConform/cmd/vibe@v0.16.0-alpha.2 --help
 ```
 
 From a checkout:
@@ -106,9 +106,9 @@ SHA (C-02):
 
 ```yaml
 - name: Install vibe
-  uses: Manual-debuger/VibeConform@<commit SHA> # v0.16.0-alpha.1
+  uses: Manual-debuger/VibeConform@<commit SHA> # v0.16.0-alpha.2
   with:
-    version: v0.16.0-alpha.1
+    version: v0.16.0-alpha.2
 - name: vibe audit
   run: vibe audit --repo-root .
 ```
