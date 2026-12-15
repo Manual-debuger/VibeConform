@@ -28,7 +28,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  GO_VERSION: "1.27.0"
+  GO_VERSION: "1.27.5"
   NODE_VERSION: "22"
   PNPM_VERSION: "10.34.5"
   PYTHON_VERSION: "3.12"

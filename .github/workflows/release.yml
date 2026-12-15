@@ -18,7 +18,7 @@ permissions:
   contents: read
 
 env:
-  GO_VERSION: "1.27.0"
+  GO_VERSION: "1.27.5"
   # Exact, not a range, so a GoReleaser release cannot change what a tag
   # builds (spec 0054). .github/workflows/release-snapshot.yml uses the
   # same version.

@@ -22,7 +22,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  GO_VERSION: "1.27.0"
+  GO_VERSION: "1.27.5"
   TASK_VERSION: "v3.53.1"
   GOLANGCI_LINT_VERSION: "v2.15.0"
   NODE_VERSION: "22"
@@ -88,7 +88,7 @@ jobs:
           curl -fsSL --retry 3 -o "$dir/$asset" "https://github.com/gitleaks/gitleaks/releases/download/v${GITLEAKS_VERSION}/$asset"
           echo "$sum  $dir/$asset" | sha256sum -c -
           case "$asset" in
-            *.zip) unzip -q -o "$dir/$asset" gitleaks.exe -d "$dir" ;;
+            *.zip) ARCHIVE="$dir/$asset" DEST="$dir" pwsh -NoProfile -NonInteractive -Command 'Expand-Archive -LiteralPath $env:ARCHIVE -DestinationPath $env:DEST -Force' ;;
             *) tar -xzf "$dir/$asset" -C "$dir" gitleaks ;;
           esac
           echo "$dir" >> "$GITHUB_PATH"

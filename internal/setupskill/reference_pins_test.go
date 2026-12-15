@@ -31,7 +31,7 @@ var refPins = struct {
 
 	Gitleaks, GitleaksLinuxSHA256, GitleaksWindowsSHA256 string
 }{
-	Go:           "1.27.0",
+	Go:           "1.27.5",
 	Task:         "v3.53.1",
 	GolangciLint: "v2.15.0",
 	Goimports:    "v0.51.0",
@@ -253,6 +253,37 @@ func TestGitleaksDownloadsRetry(t *testing.T) {
 	for _, place := range []string{"internal", ".github", "examples"} {
 		if downloads[place] == 0 {
 			t.Errorf("no curl download of gitleaks found under %s; the check matched nothing there", place)
+		}
+	}
+}
+
+// TestGitleaksZipExtractsWithoutUnzip: no copy of the gitleaks install
+// step unpacks the Windows archive with unzip. The windows-latest image
+// stopped shipping unzip in Git Bash, which failed every Windows job's
+// install step with "unzip: command not found" (exit 127) in December
+// 2026. PowerShell's Expand-Archive, which the GitLab references already
+// use, is on every Windows runner.
+func TestGitleaksZipExtractsWithoutUnzip(t *testing.T) {
+	zips := map[string]int{}
+	for name, content := range gitleaksInstallFiles(t) {
+		if !strings.Contains(content, "windows_x64.zip") {
+			continue
+		}
+		zips[strings.SplitN(name, "/", 2)[0]]++
+		for i, line := range strings.Split(content, "\n") {
+			if strings.Contains(line, "unzip ") {
+				t.Errorf("%s:%d unpacks the gitleaks archive with unzip, which Windows runners lack (use Expand-Archive): %s", name, i+1, strings.TrimSpace(line))
+			}
+		}
+		if !strings.Contains(content, "Expand-Archive") {
+			t.Errorf("%s downloads the Windows gitleaks archive but does not unpack it with Expand-Archive", name)
+		}
+	}
+	// Each place downloads the Windows archive, so a change to the files'
+	// form cannot make the check pass by matching nothing.
+	for _, place := range []string{"internal", ".github", "examples"} {
+		if zips[place] == 0 {
+			t.Errorf("no file under %s downloads the Windows gitleaks archive; the check matched nothing there", place)
 		}
 	}
 }

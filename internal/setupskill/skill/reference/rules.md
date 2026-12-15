@@ -237,7 +237,7 @@ reference workflows are pinned.
 
 GitLab: every `image:` and `services:` entry, in jobs and `default:`,
 ends in `@sha256:` and the 64-character digest (keep the tag before it:
-`golang:1.27.0-bookworm@sha256:<digest>`). Find the digest with
+`golang:1.27.5-bookworm@sha256:<digest>`). Find the digest with
 `docker buildx imagetools inspect <image>:<tag>` (the `Digest:` line).
 Every include the audit does not follow is pinned: `project:` with a
 `ref:` of a full commit SHA, `component:` with `@<full commit SHA>`,
