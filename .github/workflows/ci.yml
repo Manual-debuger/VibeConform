@@ -16,7 +16,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  GO_VERSION: "1.27.0"
+  GO_VERSION: "1.27.5"
   # setup-go caches GOCACHE, which also holds test results: run the tests
   # rather than replay a cached pass. Commands other than go test ignore
   # the flag.
