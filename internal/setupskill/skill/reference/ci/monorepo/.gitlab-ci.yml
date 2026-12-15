@@ -42,7 +42,7 @@ default:
 
 variables:
   GITLEAKS_VERSION: "8.30.1"
-  GO_VERSION: "1.27.0"
+  GO_VERSION: "1.27.5"
   TASK_VERSION: "v3.53.1"
   GOLANGCI_LINT_VERSION: "v2.15.0"
   # An exact release of the Node major the GitHub reference names, as
@@ -58,7 +58,7 @@ variables:
 # job.
 .linux:
   extends: .pipelines
-  image: golang:1.27.0-bookworm@sha256:ded31c68586d2e49e760acc2e65a884b23d032e9bbbed0ae0c55abd3fcaf4452
+  image: golang:1.27.5-bookworm@sha256:d4287285014a0f2664e06158c254c19ac707abbdc2120e66cf6a5b6b6d29ed8f
   before_script:
     # gitleaks for the secrets task in verify: a pinned release, checked
     # against its SHA-256 before it runs.

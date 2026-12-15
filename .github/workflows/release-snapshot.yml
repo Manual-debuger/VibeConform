@@ -18,7 +18,7 @@ concurrency:
   cancel-in-progress: true
 
 env:
-  GO_VERSION: "1.27.0"
+  GO_VERSION: "1.27.5"
   # The version release.yml pins.
   GORELEASER_VERSION: "v2.18.3"
 
