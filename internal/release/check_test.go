@@ -78,7 +78,7 @@ func TestCheckPasses(t *testing.T) {
 		"Gate 1, dogfood: PASS", "pins: PASS", "CI: PASS, Contract and Examples passed on "+sha[:12],
 		"Gate 2, an adopter: CONFIRM",
 		"Gate 3, soak: PASS", "published 7 days ago (2026-12-01), at least 7",
-		"6 commits on main since v0.2.0-alpha.1: only fixes, documentation, tests and CI",
+		"6 commits on main (at ", "since v0.2.0-alpha.1: only fixes, documentation, tests and CI",
 		"Gate 4, release notes: CONFIRM", "task release:notes")
 }
 
@@ -109,7 +109,7 @@ func TestCheckSoak(t *testing.T) {
 		t.Fatalf("exit %d, want %d; stdout:\n%s", res.code, exitFail, res.stdout)
 	}
 	wantContains(t, "stdout", res.stdout, "Gate 1, dogfood: PASS", "Gate 3, soak: FAIL",
-		"published 30 days ago", "3 of 5 commits on main since v0.2.0-alpha.1 need a new candidate:",
+		"published 30 days ago", "3 of 5 commits on main (at "+old[:12]+", 2026-12-01) since v0.2.0-alpha.1 need a new candidate:",
 		modBump[:12]+" build(deps): bump golang.org/x/mod", feat[:12]+" feat: a feature", old[:12]+" guard:")
 	wantNotContains(t, "stdout", res.stdout, ciBump[:12])
 }
@@ -184,6 +184,8 @@ func TestCheckCI(t *testing.T) {
 		want       string
 	}{
 		{name: "red", mode: "fail", code: exitFail, gate1: "FAIL", want: "CI: FAIL, failed: Examples (failure) on "},
+		{name: "cancelled", mode: "cancelled", code: exitOK, gate1: "UNVERIFIED",
+			want: "CI: UNVERIFIED, no result yet: Contract (completed cancelled) on "},
 		{name: "offline", mode: "offline", code: exitOK, gate1: "UNVERIFIED",
 			want: "CI: UNVERIFIED, gh could not read the runs of"},
 		{name: "missing", noGH: true, code: exitOK, gate1: "UNVERIFIED", want: "CI: UNVERIFIED, gh is not on PATH"},
@@ -252,8 +254,8 @@ func TestCheckUsage(t *testing.T) {
 		{"check", "v0.2.0-beta.1"},  // not of ADR 0007's scheme
 		{"check", "latest"},
 	} {
-		if res := runRelease(t, r.Dir, r.Env, day0, args...); res.code != exitUsage {
-			t.Errorf("release %v: exit %d, want %d; stdout:\n%s", args, res.code, exitUsage, res.stdout)
+		if res := runRelease(t, r.Dir, r.Env, day0, args...); res.code != exitError {
+			t.Errorf("release %v: exit %d, want %d; stdout:\n%s", args, res.code, exitError, res.stdout)
 		}
 	}
 }

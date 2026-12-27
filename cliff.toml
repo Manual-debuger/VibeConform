@@ -3,11 +3,12 @@
 # with it and hands them to GoReleaser; task release:notes prints the
 # draft for the commits since the last release.
 #
-# A release's notes cover everything since the previous release: the
-# callers pass --ignore-tags '-', so the commits of the previews fold
-# into the release. A preview's notes cover the commits since the
-# previous tag. Subjects that do not follow the commit convention
-# (AGENTS.md), such as the history before it, are left out.
+# The caller, task release:notes, picks the range: a release's notes
+# cover everything since the previous release, its previews included,
+# and a preview's cover the commits since the previous tag. It passes
+# --tag-pattern '^$', so git-cliff sees no tag and writes the range as one
+# list. Subjects that do not follow the commit convention (AGENTS.md),
+# such as the history before it, are left out.
 
 [changelog]
 header = ""

@@ -350,8 +350,10 @@ func checkGitleaksPins(t *testing.T, name, content string) {
 		t.Errorf("%s installs gitleaks without naming a version", name)
 	}
 	pinned := map[string]bool{refPins.GitleaksLinuxSHA256: true, refPins.GitleaksWindowsSHA256: true}
-	for _, m := range gitCliffSHA256RE.FindAllStringSubmatch(content, -1) {
-		pinned[m[1]] = true
+	if name == ".github/actions/install-tools/action.yml" {
+		for _, m := range gitCliffSHA256RE.FindAllStringSubmatch(content, -1) {
+			pinned[m[1]] = true
+		}
 	}
 	for _, m := range checksumRE.FindAllStringSubmatch(content, -1) {
 		if !pinned[m[1]] {

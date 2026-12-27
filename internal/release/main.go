@@ -17,11 +17,12 @@ import (
 	"time"
 )
 
-// Exit codes: a check failed, or the command could not run.
+// Exit codes: a check failed, or the command could not run (a usage
+// error, or git failed).
 const (
 	exitOK    = 0
 	exitFail  = 1
-	exitUsage = 2
+	exitError = 2
 )
 
 const usageText = `Usage:
@@ -46,7 +47,7 @@ func main() {
 	dir, err := os.Getwd()
 	if err != nil {
 		sayln(os.Stderr, "release:", err)
-		os.Exit(exitUsage)
+		os.Exit(exitError)
 	}
 	os.Exit(run(os.Args[1:], env{
 		dir:     dir,
@@ -60,7 +61,7 @@ func main() {
 func run(args []string, e env) int {
 	if len(args) == 0 {
 		say(e.stderr, usageText)
-		return exitUsage
+		return exitError
 	}
 	switch args[0] {
 	case "commit-msg":
@@ -74,7 +75,7 @@ func run(args []string, e env) int {
 		return exitOK
 	}
 	sayf(e.stderr, "release: unknown command %q\n%s", args[0], usageText)
-	return exitUsage
+	return exitError
 }
 
 // say, sayln and sayf write to the terminal; a failed write there has

@@ -78,12 +78,12 @@ func (e env) tags(ref string) ([]version, error) {
 func next(args []string, e env) int {
 	if len(args) != 0 {
 		say(e.stderr, "release next: takes no argument\n", usageText)
-		return exitUsage
+		return exitError
 	}
 	list, err := e.tags("HEAD")
 	if err != nil {
 		sayln(e.stderr, "release next:", err)
-		return exitUsage
+		return exitError
 	}
 	if len(list) == 0 {
 		sayln(e.stdout, "No version tag yet. The first preview is v0.1.0-alpha.1 (ADR 0007).")
@@ -93,7 +93,7 @@ func next(args []string, e env) int {
 	since, err := e.commits(latest.tag + "..HEAD")
 	if err != nil {
 		sayln(e.stderr, "release next:", err)
-		return exitUsage
+		return exitError
 	}
 	var shipped []commit
 	for _, c := range since {
@@ -108,7 +108,7 @@ func next(args []string, e env) int {
 	}
 	if err != nil {
 		sayln(e.stderr, "release next:", err)
-		return exitUsage
+		return exitError
 	}
 	return exitOK
 }
@@ -125,7 +125,7 @@ func suggestAfterPreview(e env, latest version, since []commit) error {
 		sayf(e.stdout, "Next preview: %s-alpha.%d\n", latest.release(), latest.preview+1)
 	}
 	sayf(e.stdout, "Release: %s on %s, the commit of %s, once task release:check -- %s passes.\n",
-		latest.release(), sha[:12], latest.tag, latest.tag)
+		latest.release(), shortSHA(sha), latest.tag, latest.tag)
 	listCommits(e, "Commits since "+latest.tag+":", since)
 	return nil
 }
@@ -149,25 +149,14 @@ func suggestAfterRelease(e env, latest version, since []commit) {
 		return
 	}
 	// While major is 0 a breaking change goes in the next MINOR, and
-	// v1.0.0 is a person's decision (ADR 0007, decision 5).
-	nextMinor := fmt.Sprintf("v%d.%d.0-alpha.1", latest.major, latest.minor+1)
-	if latest.major > 0 && hasBreaking(deciding) {
-		nextMinor = fmt.Sprintf("v%d.0.0-alpha.1", latest.major+1)
-	}
-	sayf(e.stdout, "Next: %s, a preview: a feature or a breaking change landed.\n", nextMinor)
+	// v1.0.0 is a person's decision (ADR 0007, decision 5). The ADR's
+	// scheme covers only major 0.
+	sayf(e.stdout, "Next: v%d.%d.0-alpha.1, a preview: a feature or a breaking change landed.\n",
+		latest.major, latest.minor+1)
 	listCommits(e, "Decided by:", deciding)
 }
 
-func hasBreaking(list []commit) bool {
-	return slices.ContainsFunc(list, func(c commit) bool { return parseMessage(c.message).breaking })
-}
-
-func countCommits(n int) string {
-	if n == 1 {
-		return "1 commit since"
-	}
-	return fmt.Sprintf("%d commits since", n)
-}
+func countCommits(n int) string { return pluralCommits(n) + " since" }
 
 func listCommits(e env, title string, list []commit) {
 	if len(list) == 0 {

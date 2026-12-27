@@ -56,7 +56,8 @@ func installFakeGH() (string, error) {
 // the runs of RELEASE_FAKE_GH_SHA, newest first, and no run of any
 // other commit. Mode pass has both gate workflows green, with an older
 // failed run of Examples behind the newest; fail has Examples red;
-// offline is gh unable to reach GitHub.
+// cancelled has Contract's run cancelled by a newer push; offline is gh
+// unable to reach GitHub.
 func fakeGH(mode string, args []string) int {
 	if len(args) < 4 || args[0] != "run" || args[1] != "list" || args[2] != "--commit" {
 		fmt.Fprintln(os.Stderr, "fake gh: unexpected arguments", args)
@@ -77,6 +78,8 @@ func fakeGH(mode string, args []string) int {
 			`{"workflowName":"Examples","status":"completed","conclusion":"failure"}]`,
 		"fail": `[{"workflowName":"Examples","status":"completed","conclusion":"failure"},` +
 			`{"workflowName":"Contract","status":"completed","conclusion":"success"}]`,
+		"cancelled": `[{"workflowName":"Examples","status":"completed","conclusion":"success"},` +
+			`{"workflowName":"Contract","status":"completed","conclusion":"cancelled"}]`,
 	}[mode]
 	fmt.Print(runs)
 	return 0
@@ -186,8 +189,8 @@ func wantNotContains(t *testing.T, what, got string, unwanted ...string) {
 func TestUsage(t *testing.T) {
 	for _, args := range [][]string{nil, {"tag"}} {
 		res := runRelease(t, t.TempDir(), os.Environ(), day0, args...)
-		if res.code != exitUsage {
-			t.Errorf("release %v exits %d, want %d", args, res.code, exitUsage)
+		if res.code != exitError {
+			t.Errorf("release %v exits %d, want %d", args, res.code, exitError)
 		}
 		wantContains(t, "stderr", res.stderr, "release check <candidate>")
 	}

@@ -13,7 +13,7 @@ import (
 // and Examples.
 var gateWorkflows = []string{"Contract", "Examples"}
 
-// run is a workflow run as gh run list --json reports it.
+// workflowRun is a workflow run as gh run list --json reports it.
 type workflowRun struct {
 	WorkflowName string `json:"workflowName"`
 	Status       string `json:"status"`
@@ -26,7 +26,7 @@ type workflowRun struct {
 func (e env) checkCI(sha string) (status, string) {
 	gh, ok := e.lookPath("gh")
 	if !ok {
-		return unverified, "gh is not on PATH; check Contract and Examples on " + sha[:12] + " by hand"
+		return unverified, "gh is not on PATH; check Contract and Examples on " + shortSHA(sha) + " by hand"
 	}
 	cmd := exec.Command(gh, "run", "list", "--commit", sha, "--json", "workflowName,status,conclusion", "--limit", "100") // #nosec G204 G702 -- gh from PATH, with the commit this command read from git
 	cmd.Dir, cmd.Env = e.dir, e.environ
@@ -35,7 +35,7 @@ func (e env) checkCI(sha string) (status, string) {
 	out, err := cmd.Output()
 	if err != nil {
 		msg, _, _ := strings.Cut(strings.TrimSpace(stderr.String()), "\n")
-		return unverified, fmt.Sprintf("gh could not read the runs of %s (%v): %s", sha[:12], err, msg)
+		return unverified, fmt.Sprintf("gh could not read the runs of %s (%v): %s", shortSHA(sha), err, msg)
 	}
 	var runs []workflowRun
 	if err := json.Unmarshal(out, &runs); err != nil {
@@ -45,7 +45,9 @@ func (e env) checkCI(sha string) (status, string) {
 }
 
 // judgeRuns reads the newest run of each gate workflow; gh lists the
-// newest first.
+// newest first. A cancelled run has no result: the workflows cancel a
+// run of main when a newer push to main starts one, so it is unverified,
+// not failed.
 func judgeRuns(runs []workflowRun, sha string) (status, string) {
 	var failed, pending, missing []string
 	for _, name := range gateWorkflows {
@@ -53,13 +55,13 @@ func judgeRuns(runs []workflowRun, sha string) (status, string) {
 		switch {
 		case i < 0:
 			missing = append(missing, name)
-		case runs[i].Status != "completed":
-			pending = append(pending, name)
+		case runs[i].Status != "completed" || runs[i].Conclusion == "cancelled":
+			pending = append(pending, fmt.Sprintf("%s (%s)", name, runs[i].Status+" "+runs[i].Conclusion))
 		case runs[i].Conclusion != "success":
 			failed = append(failed, fmt.Sprintf("%s (%s)", name, runs[i].Conclusion))
 		}
 	}
-	at := " on " + sha[:12]
+	at := " on " + shortSHA(sha)
 	switch {
 	case len(failed) > 0 || len(missing) > 0:
 		var parts []string
@@ -71,7 +73,7 @@ func judgeRuns(runs []workflowRun, sha string) (status, string) {
 		}
 		return fail, strings.Join(parts, "; ") + at
 	case len(pending) > 0:
-		return unverified, "still running: " + strings.Join(pending, ", ") + at
+		return unverified, "no result yet: " + strings.Join(pending, ", ") + at + "; rerun or wait, then check again"
 	}
 	return pass, strings.Join(gateWorkflows, " and ") + " passed" + at
 }

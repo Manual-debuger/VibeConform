@@ -32,11 +32,22 @@ type commit struct {
 	message string
 }
 
-func (c commit) short() string {
-	if len(c.sha) > 12 {
-		return c.sha[:12]
+func (c commit) short() string { return shortSHA(c.sha) }
+
+// shortSHA is the 12-character form of a commit the output names.
+func shortSHA(sha string) string {
+	if len(sha) > 12 {
+		return sha[:12]
 	}
-	return c.sha
+	return sha
+}
+
+// pluralCommits is "1 commit" or "n commits".
+func pluralCommits(n int) string {
+	if n == 1 {
+		return "1 commit"
+	}
+	return fmt.Sprintf("%d commits", n)
 }
 
 func (c commit) subject() string {

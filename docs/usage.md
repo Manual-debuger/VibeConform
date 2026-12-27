@@ -1961,9 +1961,9 @@ neither `verify` nor the audit needs git-cliff or `gh`.
 
   | Gate | The check |
   |---|---|
-  | 1, dogfood | PASS when every vibe release that the examples' `audit.yml` and `.claude/settings.json`, `.github/workflows/examples.yml` and this guide name is the candidate, and each `audit.yml` pins the setup action to the candidate tag's commit. Its CI part reads through `gh` whether the `Contract` and `Examples` workflows passed on that commit; without `gh`, or when `gh` cannot reach GitHub, that part is UNVERIFIED, which does not fail the check. |
+  | 1, dogfood | PASS when every vibe release that the examples' `audit.yml` and `.claude/settings.json`, `.github/workflows/examples.yml` and this guide name is the candidate, and each `audit.yml` pins the setup action to the candidate tag's commit. Its CI part reads through `gh` whether the newest runs of the `Contract` and `Examples` workflows passed on that commit; without `gh`, when `gh` cannot reach GitHub, or when a run is still going or was cancelled by a newer push, that part is UNVERIFIED, which does not fail the check. |
   | 2, an adopter | An item to confirm. |
-  | 3, soak | PASS when the tag is at least 7 days old and every commit on `main` (`origin/main` when the clone has it) since the tag, merge commits aside, is a `fix`, `docs`, `test` or `ci` commit, or a `build` commit that changes only files under `.github/`. It lists every other commit. |
+  | 3, soak | PASS when the tag is at least 7 days old and every commit on `main` (`origin/main` when the clone has it) since the tag, merge commits aside, is a `fix`, `docs`, `test` or `ci` commit, or a `build` commit that changes only files under `.github/`. It lists every other commit. It does not fetch, and prints the tip of `main` it read. |
   | 4, release notes | An item to confirm, with `task release:notes`. |
 
   A PATCH candidate `vX.Y.Z` (Z > 0) has no preview, so the check reports

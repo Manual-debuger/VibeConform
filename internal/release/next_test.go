@@ -114,7 +114,7 @@ func TestNextNamesTheCandidatesCommit(t *testing.T) {
 func TestNextUsage(t *testing.T) {
 	needGit(t)
 	r := testkit.InitWithCommit(t)
-	if res := runRelease(t, r.Dir, r.Env, day0, "next", "v1"); res.code != exitUsage {
-		t.Errorf("release next v1: exit %d, want %d", res.code, exitUsage)
+	if res := runRelease(t, r.Dir, r.Env, day0, "next", "v1"); res.code != exitError {
+		t.Errorf("release next v1: exit %d, want %d", res.code, exitError)
 	}
 }

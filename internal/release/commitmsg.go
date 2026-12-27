@@ -19,7 +19,8 @@ var subjectRE = regexp.MustCompile(`^([a-z]+)(?:\(([^\s()]+)\))?(!)?: (\S.*)$`)
 // spells BREAKING-CHANGE.
 var footerRE = regexp.MustCompile(`(?m)^BREAKING[ -]CHANGE: \S`)
 
-// kind is what a subject says about its commit.
+// kind is what a commit message, its subject and its footers, says
+// about the commit.
 type kind struct {
 	ok       bool
 	typ      string
@@ -41,9 +42,9 @@ func exempt(c commit) bool {
 	return c.parents > 1 || strings.HasPrefix(c.subject(), `Revert "`)
 }
 
-const expectedForm = `Expected: type(scope)!: description
+var expectedForm = `Expected: type(scope)!: description
   The scope and ! are optional; the scope has no spaces.
-  Types: feat, fix, perf, refactor, docs, test, build, ci, chore, revert
+  Types: ` + strings.Join(types, ", ") + `
   Example: fix(guard): refuse rm -rf through env
 A breaking change takes ! before the colon, or a footer
 "BREAKING CHANGE: <how to move past it>".
@@ -57,7 +58,7 @@ func commitMsg(args []string, e env) int {
 		return commitMsgFile(args[0], e)
 	}
 	say(e.stderr, "release commit-msg: want a message file, or --range <base>..<head>\n", usageText)
-	return exitUsage
+	return exitError
 }
 
 // commitMsgFile checks the message the commit-msg hook hands over. A
@@ -68,7 +69,7 @@ func commitMsgFile(path string, e env) int {
 	data, err := os.ReadFile(path) // #nosec G304 G703 -- the message file git hands the hook
 	if err != nil {
 		sayln(e.stderr, "release commit-msg:", err)
-		return exitUsage
+		return exitError
 	}
 	message := hookMessage(string(data))
 	if _, err := e.git("rev-parse", "-q", "--verify", "MERGE_HEAD"); err == nil {
@@ -108,19 +109,19 @@ func hookMessage(raw string) string {
 func commitMsgRange(revs string, e env) int {
 	if !strings.Contains(revs, "..") {
 		sayf(e.stderr, "release commit-msg: --range wants <base>..<head>, not %q\n", revs)
-		return exitUsage
+		return exitError
 	}
 	list, err := e.commits(revs)
 	if err != nil {
 		sayln(e.stderr, "release commit-msg:", err)
-		return exitUsage
+		return exitError
 	}
 	bad := badCommits(list)
 	if len(bad) == 0 {
-		sayf(e.stdout, "%s in %s, none outside the commit convention\n", countCommitsShort(len(list)), revs)
+		sayf(e.stdout, "%s in %s, none outside the commit convention\n", pluralCommits(len(list)), revs)
 		return exitOK
 	}
-	report(e.stderr, bad, len(list), revs)
+	reportBadCommits(e.stderr, bad, len(list), revs)
 	return exitFail
 }
 
@@ -134,7 +135,7 @@ func badCommits(list []commit) []commit {
 	return bad
 }
 
-func report(w io.Writer, bad []commit, total int, revs string) {
+func reportBadCommits(w io.Writer, bad []commit, total int, revs string) {
 	var b strings.Builder
 	sayf(&b, "%d of %d commits in %s do not follow the commit convention (AGENTS.md):\n", len(bad), total, revs)
 	for _, c := range bad {

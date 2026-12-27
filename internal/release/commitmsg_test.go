@@ -116,8 +116,8 @@ func TestCommitMsgUsage(t *testing.T) {
 	needGit(t)
 	r := testkit.InitWithCommit(t)
 	for _, args := range [][]string{{"commit-msg"}, {"commit-msg", "--range", "HEAD"}, {"commit-msg", "--range"}} {
-		if res := runRelease(t, r.Dir, r.Env, day0, args...); res.code != exitUsage {
-			t.Errorf("release %v: exit %d, want %d", args, res.code, exitUsage)
+		if res := runRelease(t, r.Dir, r.Env, day0, args...); res.code != exitError {
+			t.Errorf("release %v: exit %d, want %d", args, res.code, exitError)
 		}
 	}
 }

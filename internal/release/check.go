@@ -39,24 +39,24 @@ type candidate struct {
 func check(args []string, e env) int {
 	if len(args) != 1 || strings.HasPrefix(args[0], "-") {
 		say(e.stderr, "release check: want one candidate tag, e.g. release check v0.16.0-alpha.2\n", usageText)
-		return exitUsage
+		return exitError
 	}
 	c, err := e.candidate(args[0])
 	if err != nil {
 		sayln(e.stderr, "release check:", err)
-		return exitUsage
+		return exitError
 	}
 	var gates []gate
 	if c.isPreview() {
-		sayf(e.stdout, "Release gate for %s (%s), the candidate for %s (ADR 0007)\n\n", c.tag, c.sha[:12], c.release())
+		sayf(e.stdout, "Release gate for %s (%s), the candidate for %s (ADR 0007)\n\n", c.tag, shortSHA(c.sha), c.release())
 		g3, err := e.gateSoak(c)
 		if err != nil {
 			sayln(e.stderr, "release check:", err)
-			return exitUsage
+			return exitError
 		}
 		gates = []gate{e.gateDogfood(c), gateAdopter(c), g3, gateNotes()}
 	} else {
-		sayf(e.stdout, "Release gate for %s (%s), a PATCH release: gates 1 and 4 only (ADR 0007)\n\n", c.tag, c.sha[:12])
+		sayf(e.stdout, "Release gate for %s (%s), a PATCH release: gates 1 and 4 only (ADR 0007)\n\n", c.tag, shortSHA(c.sha))
 		gates = []gate{e.gateDogfood(c), gateNotes()}
 	}
 	var failed []string
@@ -119,7 +119,7 @@ func (e env) gateDogfood(c candidate) gate {
 			g.lines = append(g.lines, "  "+p)
 		}
 	default:
-		g.lines = append(g.lines, "pins: PASS, every dogfood file pins "+c.tag+" and the setup action pins "+c.sha[:12])
+		g.lines = append(g.lines, "pins: PASS, every dogfood file pins "+c.tag+" and the setup action pins "+shortSHA(c.sha))
 	}
 	ci, line := e.checkCI(c.sha)
 	g.lines = append(g.lines, fmt.Sprintf("CI: %s, %s", ci, line))
@@ -143,15 +143,21 @@ func gateAdopter(c candidate) gate {
 func (e env) gateSoak(c candidate) (gate, error) {
 	g := gate{name: "Gate 3, soak", status: pass}
 	age := e.now().Sub(c.date)
-	days := int(age / (24 * time.Hour))
-	if age >= soak {
-		g.lines = append(g.lines, fmt.Sprintf("published %d days ago (%s), at least 7", days, c.date.Format(time.DateOnly)))
-	} else {
+	verdict := "at least 7"
+	if age < soak {
 		g.status = fail
-		g.lines = append(g.lines, fmt.Sprintf("published %d days ago (%s), want at least 7", days, c.date.Format(time.DateOnly)))
+		verdict = "want at least 7"
 	}
-	main := e.mainRef()
-	since, err := e.commits("--no-merges", c.tag+".."+main)
+	g.lines = append(g.lines, fmt.Sprintf("published %d days ago (%s), %s",
+		int(age/(24*time.Hour)), c.date.Format(time.DateOnly), verdict))
+	branch := e.mainRef()
+	tip, err := e.git("log", "-1", "--format=%H %cs", branch)
+	if err != nil {
+		return gate{}, err
+	}
+	sha, date, _ := strings.Cut(tip, " ")
+	branchAt := fmt.Sprintf("%s (at %s, %s)", branch, shortSHA(sha), date)
+	since, err := e.commits("--no-merges", c.tag+".."+branch)
 	if err != nil {
 		return gate{}, err
 	}
@@ -166,11 +172,11 @@ func (e env) gateSoak(c candidate) (gate, error) {
 		}
 	}
 	if len(refused) == 0 {
-		g.lines = append(g.lines, fmt.Sprintf("%s on %s since %s: only fixes, documentation, tests and CI", countCommitsShort(len(since)), main, c.tag))
+		g.lines = append(g.lines, fmt.Sprintf("%s on %s since %s: only fixes, documentation, tests and CI", pluralCommits(len(since)), branchAt, c.tag))
 		return g, nil
 	}
 	g.status = fail
-	g.lines = append(g.lines, fmt.Sprintf("%d of %s on %s since %s need a new candidate:", len(refused), countCommitsShort(len(since)), main, c.tag))
+	g.lines = append(g.lines, fmt.Sprintf("%d of %s on %s since %s need a new candidate:", len(refused), pluralCommits(len(since)), branchAt, c.tag))
 	g.lines = append(g.lines, refused...)
 	return g, nil
 }
@@ -200,19 +206,13 @@ func (e env) soakAllows(c commit) (bool, error) {
 }
 
 // mainRef is main as the remote has it when the clone knows the remote,
-// so that a stale local main does not hide what landed.
+// so that a stale local main does not hide what landed. The check does
+// not fetch; gate 3 prints the tip it read, so a stale one shows.
 func (e env) mainRef() string {
 	if _, err := e.git("rev-parse", "-q", "--verify", "refs/remotes/origin/main"); err == nil {
 		return "origin/main"
 	}
 	return "main"
-}
-
-func countCommitsShort(n int) string {
-	if n == 1 {
-		return "1 commit"
-	}
-	return fmt.Sprintf("%d commits", n)
 }
 
 func gateNotes() gate {

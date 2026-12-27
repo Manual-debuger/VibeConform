@@ -10,23 +10,21 @@ import (
 )
 
 // ver is a vibe version as the dogfood files write it.
-const ver = `v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?`
+const verPattern = `v[0-9]+\.[0-9]+\.[0-9]+(?:-[0-9A-Za-z]+(?:\.[0-9A-Za-z]+)*)?`
 
 // pinPatterns are the places a dogfood file names a vibe release. Each
 // has the group v, and the setup action's pin also the group ref, the
 // commit it pins. Prose such as "an exact version, such as
 // v0.12.0-alpha.1" is no pin.
 var pinPatterns = []*regexp.Regexp{
-	regexp.MustCompile(`VibeConform/cmd/vibe(?:-guard)?@(?P<v>` + ver + `)`),
-	regexp.MustCompile(`VibeConform/releases/tag/(?P<v>` + ver + `)`),
-	regexp.MustCompile(`VibeConform@(?P<ref>[^\s#]+)\s+#\s*(?P<v>` + ver + `)`),
-	regexp.MustCompile(`refs/tags/(?P<v>` + ver + `)`),
-	regexp.MustCompile(`^\s*(?:-\s+)?version:\s*"?(?P<v>` + ver + `)"?\s*$`),
-	regexp.MustCompile(`VIBE_RELEASE:\s*"?(?P<v>` + ver + `)"?`),
-	regexp.MustCompile(`^v=(?P<v>` + ver + `)\s*$`),
+	regexp.MustCompile(`VibeConform/cmd/vibe(?:-guard)?@(?P<v>` + verPattern + `)`),
+	regexp.MustCompile(`VibeConform/releases/tag/(?P<v>` + verPattern + `)`),
+	regexp.MustCompile(`VibeConform@(?P<ref>[^\s#]+)\s+#\s*(?P<v>` + verPattern + `)`),
+	regexp.MustCompile(`refs/tags/(?P<v>` + verPattern + `)`),
+	regexp.MustCompile(`^\s*(?:-\s+)?version:\s*"?(?P<v>` + verPattern + `)"?\s*$`),
+	regexp.MustCompile(`VIBE_RELEASE:\s*"?(?P<v>` + verPattern + `)"?`),
+	regexp.MustCompile(`^v=(?P<v>` + verPattern + `)\s*$`),
 }
-
-var shaRE = regexp.MustCompile(`^[0-9a-f]{40}$`)
 
 // pin is one place a file names a release.
 type pin struct {
@@ -94,7 +92,7 @@ func filePinProblems(file string, pins []pin, c candidate) []string {
 			continue
 		}
 		pinned = true
-		if !shaRE.MatchString(p.ref) || p.ref != c.sha {
+		if p.ref != c.sha {
 			problems = append(problems, fmt.Sprintf("%s:%d: the setup action pins %s, want %s, the commit of %s", file, p.line, p.ref, c.sha, c.tag))
 		}
 	}
