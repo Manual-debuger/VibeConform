@@ -12,6 +12,18 @@ properties a repository must have, never the files or tools that provide
 them.
 _Avoid_: floor, standard, policy
 
+**Audited contract**:
+The contract as `vibe` audits a declared version: the latest MINOR of
+that MAJOR which this `vibe` implements. There is one for each MAJOR it
+implements; a declared 2.0.0 and a declared 2.1.0 have the same one.
+_Avoid_: edition, contract version (for the contract itself)
+
+**Reading**:
+One way the audited contract decides a question that two contract
+versions answer differently, such as when a guard exception counts or
+which platforms C-05 requires.
+_Avoid_: mode, flag, behaviour switch
+
 **Rule**:
 One property in the contract, with a stable ID such as `A-02`, a level and
 a check. An ID is never reused once published.
@@ -140,6 +152,11 @@ adopting repository that wants a guarded agent lists the whole set in
 `require`; `require` with only part of it is a configuration error
 (ADR 0029).
 _Avoid_: guard rules (for the set), guard bundle
+
+**Guard policy**:
+The adopting repository's file of guard exceptions and extra deny rules
+that `vibe-guard` reads.
+_Avoid_: policy file (alone), allowlist
 
 **Guard exception**:
 An adopting repository's statement that one agent guard rule lets one

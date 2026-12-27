@@ -249,9 +249,10 @@ cmd/vibe-guard ──────────────→ internal/guard ─�
   ← `internal/guard`. `task lint` enforces it for non-test code with
   `depguard` (`.golangci.yml`, spec 0061), and tests in each package
   check their own imports.
-  `internal/setupskill` imports `internal/guard` for the reference
-  commands and the version rule (`InstallVersion`: the version the
-  install hint names). The `internal/setupskill` and `internal/doctor`
+  `internal/setupskill` imports `internal/guard` for the version rule
+  (`InstallVersion`: the version the install hint names), the release
+  page and the policy file's path; its tests also read the reference
+  commands. The `internal/setupskill` and `internal/doctor`
   boundaries have `depguard` rules too, and no import tests (spec 0063).
 - **One way to find bash** (spec 0073). `guardrule.ResolveBash` finds
   the bash Claude Code runs hooks with: Git Bash on Windows
@@ -272,7 +273,7 @@ directory, embedded with `go:embed`, and `Install`, which `vibe init
 cmd/vibe → internal/cli ──→ internal/setupskill ──→ internal/guard
            (vibe init --skill)   (embedded skill/)    (InstallVersion,
                                                        ReleasePage,
-                                                       reference commands)
+                                                       PolicyFile)
 ```
 
 - **Imports.** Among this repository's packages, `internal/setupskill`
@@ -280,7 +281,8 @@ cmd/vibe → internal/cli ──→ internal/setupskill ──→ internal/guard
   page that fill the skill's two placeholders: `{{VIBE_VERSION}}`, the
   version the install hint names (`InstallVersion`), and
   `{{VIBE_RELEASE_PAGE}}`, its release page (`ReleasePage`, which the
-  reference PreToolUse command uses too; spec 0073). A `depguard` rule
+  reference PreToolUse command uses too; spec 0073), and for the guard
+  policy's path (`PolicyFile`), which the placement manifest names. A `depguard` rule
   in `.golangci.yml` enforces that for non-test code (spec 0063). The
   drift checker fails on any other `{{VIBE_…}}` in the skill.
 - **Embedded bytes.** `.gitattributes` forces LF for
