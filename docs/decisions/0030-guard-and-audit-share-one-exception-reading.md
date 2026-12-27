@@ -2,7 +2,7 @@
 
 ## Status
 
-Proposed (2026-12-27). Spec 0077. Decided in the architecture review of
+Proposed (2026-12-27). Spec 0077, issue #270. Decided in the architecture review of
 2026-12-27. Builds on spec 0076 (the audited contract and its
 readings).
 

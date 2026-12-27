@@ -1,6 +1,6 @@
 # Spec 0080: The CI provider readers answer the provider questions
 
-Status: proposed (2026-12-27). Issue #TBD. From the architecture review
+Status: proposed (2026-12-27). Issue #273. From the architecture review
 of 2026-12-27 (candidate 7). Depends on spec 0076, which gives C-05 one
 fix path. A refactor: no contract change, and every report stays the
 same, byte for byte.

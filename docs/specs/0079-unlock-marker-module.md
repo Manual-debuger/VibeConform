@@ -1,6 +1,6 @@
 # Spec 0079: One unlock marker module
 
-Status: proposed (2026-12-27). Issue #TBD. From the architecture review
+Status: proposed (2026-12-27). Issue #272. From the architecture review
 of 2026-12-27 (candidate 6). A refactor: no contract change and no
 change to what `vibe unlock`, `vibe-guard` or the audit do.
 

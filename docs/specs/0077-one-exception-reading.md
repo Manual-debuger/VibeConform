@@ -1,6 +1,6 @@
 # Spec 0077: One exception reading for the guard and the audit, and a guard probe testable without processes
 
-Status: proposed (2026-12-27). Issue #TBD. Depends on spec 0076 (the
+Status: proposed (2026-12-27). Issue #270. Depends on spec 0076 (the
 audited contract). Records its central decision in ADR 0030. A
 refactor: no contract change and no verdict change. The contract
 versions, the guard corpus, every audit rule and every `vibe-guard`

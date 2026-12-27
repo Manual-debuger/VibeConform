@@ -1,6 +1,6 @@
 # Spec 0078: The baseline guard rules read options through guardrule's tables
 
-Status: proposed (2026-12-27). Issue #TBD. From the architecture review
+Status: proposed (2026-12-27). Issue #271. From the architecture review
 of 2026-12-27 (candidate 4). Changes how `vibe-guard` reads the options
 of `rm`, `git` and `Remove-Item`. No contract change: the contract
 versions, the guard corpus and every audit rule stay the same. Three

@@ -1,6 +1,6 @@
 # Spec 0076: The audited contract answers what a contract version says
 
-Status: proposed (2026-12-27). Issue #TBD. A refactor of
+Status: proposed (2026-12-27). Issue #269. A refactor of
 `internal/contract`. No contract change: the contract versions, the
 rules, their levels, the guard corpus and every verdict stay the same.
 One output changes: `vibe audit --explain A-02` and `--explain R-01`
