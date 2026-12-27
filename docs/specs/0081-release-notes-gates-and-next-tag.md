@@ -1,6 +1,6 @@
 # Spec 0081: Release notes, the release gate check and the next tag
 
-Status: proposed (2026-12-27). Issue #275. Changes how this repository
+Status: approved (2026-12-27). Issue #275. Changes how this repository
 writes commit messages and cuts releases. Amends ADR 0007's gate 3
 ("Soak"). No contract change, and nothing in `vibe`, `vibe-guard` or
 the setup skill changes.

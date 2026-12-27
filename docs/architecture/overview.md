@@ -108,6 +108,14 @@ internal/contract
   (itself imported by test files only) import `internal/testkit`, and it
   imports no package of this module; two `depguard` rules enforce both,
   as for `contracttest`.
+- **Release tooling** (spec 0081). `internal/release` is a main package
+  that `Taskfile.local.yml`'s `release:*` tasks run with `go run`: the
+  commit convention check of the `commit-msg` hook and CI, ADR 0007's
+  release gate check and the next tag. GoReleaser does not build it, so
+  it never ships. It reads Git through `git`, the dogfood files from the
+  working tree and CI results through `gh`, and never writes, tags or
+  pushes. It imports no package of this module, and its tests import
+  only `internal/testkit`; a `depguard` rule enforces both.
 - **Shell parsing.** "Called" means a simple command in the shell parse
   tree, so `internal/contract` depends on `mvdan.cc/sh/v3/syntax` (ADR
   0026). `internal/contract/shell.go` is the only file that imports it;
@@ -379,6 +387,7 @@ internal/
   doctor/                   # vibe doctor's checks; imports only contract, for the configuration and hook reader, and guardrule, for bash resolution (spec 0059, 0073)
   testkit/                  # the tests' isolated temporary Git repository; imported by test files only, imports nothing from this module (spec 0073)
   baselines/                # the complexity baseline ceiling task lint runs, a main package; imports nothing from this module (spec 0073)
+  release/                  # this repository's release tooling: the commit convention check, the release gate check and the next tag, a main package GoReleaser does not build; imports nothing from this module (spec 0081)
 ```
 
 - **`vibe init`** (spec 0059) gets the components from

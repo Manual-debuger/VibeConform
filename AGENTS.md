@@ -39,6 +39,12 @@ Don't include yourself as contributor in commits.
   `.claude/hooks/policy.json` is the user's to change in any case (see
   "Guardrails").
 - Bug fixes require a regression test.
+- **Commit subjects are Conventional Commits**: `type(scope)!: description`,
+  with the type one of `feat`, `fix`, `perf`, `refactor`, `docs`, `test`,
+  `build`, `ci`, `chore`, `revert`. Mark a breaking change (ADR 0007) with
+  `!` or a `BREAKING CHANGE:` footer that says how to move past it. The
+  commit-msg hook and CI check it (spec 0081, `docs/usage.md`, "Commits
+  and releases").
 - Do not introduce a production dependency without recording why (an ADR
   under `docs/decisions/` for anything non-trivial).
 - Run `task audit` as well as `task verify` before declaring work done.
