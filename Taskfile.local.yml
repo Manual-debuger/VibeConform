@@ -48,3 +48,54 @@ tasks:
     desc: 'Run the CLI, e.g. task run -- --help.'
     cmds:
       - go run ./cmd/vibe {{.CLI_ARGS}}
+
+  # The release tooling (spec 0081): internal/release, which GoReleaser
+  # does not build. None of these is an entrypoint and verify runs none,
+  # so the audit's probes never need git-cliff or gh. Each only reads:
+  # the person who pushes a tag decides the release (ADR 0007).
+  release:commit-msg:
+    desc: 'Check commit messages against the convention in AGENTS.md: a message file (the commit-msg hook), or a range, e.g. task release:commit-msg -- --range origin/main..HEAD.'
+    cmds:
+      - go run ./internal/release commit-msg {{.CLI_ARGS}}
+
+  release:check:
+    desc: "Check ADR 0007's release gate for a candidate tag, e.g. task release:check -- v0.16.0-alpha.2."
+    cmds:
+      - go run ./internal/release check {{.CLI_ARGS}}
+
+  release:next:
+    desc: "Suggest the next tag by ADR 0007's scheme, with the commits that decided it."
+    cmds:
+      - go run ./internal/release next
+
+  # The notes git-cliff writes with cliff.toml. With no tag, the draft for
+  # the commits since the last release reachable from HEAD; with a tag,
+  # that tag's notes, which the release workflow publishes. A release's
+  # range starts at the previous release, so the commits of its previews
+  # fold into it; a preview's starts at the previous tag. git-cliff gets
+  # the range and no tags (--tag-pattern '^$'): it mishandles a commit
+  # that holds two tags, and a release's tag sits on its last preview's
+  # commit. git-cliff takes no single-ref range, so notes that start at
+  # the first commit are written from HEAD.
+  release:notes:
+    desc: "Print the release notes git-cliff writes: the draft for the commits since the last release, or a tag's, e.g. task release:notes -- v0.16.0."
+    silent: true
+    cmds:
+      - |
+        tag='{{.CLI_ARGS}}'
+        case "$tag" in
+          "")  end=HEAD; from=HEAD ;;
+          *)   end="$tag"; from="$tag^" ;;
+        esac
+        case "$tag" in
+          *-*) prev=$(git describe --tags --abbrev=0 --match 'v*' "$from" 2>/dev/null || true) ;;
+          *)   prev=$(git describe --tags --abbrev=0 --match 'v*' --exclude 'v*-*' "$from" 2>/dev/null || true) ;;
+        esac
+        if [ -n "$prev" ]; then
+          git-cliff --tag-pattern '^$' --strip all -- "$prev..$end"
+        elif [ "$(git rev-parse "$end^{commit}")" = "$(git rev-parse HEAD)" ]; then
+          git-cliff --tag-pattern '^$' --strip all
+        else
+          echo "release:notes: $tag has no earlier release; check out $tag and run this again" >&2
+          exit 1
+        fi

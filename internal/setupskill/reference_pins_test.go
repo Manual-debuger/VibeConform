@@ -201,6 +201,10 @@ var (
 	// checksumRE matches a SHA-256 that is not an image digest
 	// (image@sha256:...).
 	checksumRE = regexp.MustCompile(`(?:^|[^:0-9a-f])([0-9a-f]{64})(?:[^0-9a-f]|$)`)
+	// gitCliffSHA256RE matches the git-cliff checksum install-tools
+	// declares for the release notes (spec 0081), the one other SHA-256
+	// a file that installs gitleaks may carry.
+	gitCliffSHA256RE = regexp.MustCompile(`GIT_CLIFF_[A-Z]+_SHA256:\s*"([0-9a-f]{64})"`)
 )
 
 // installsGitleaks says whether a CI file downloads a gitleaks release.
@@ -212,7 +216,8 @@ func installsGitleaks(content string) bool {
 // (the skill's reference CI files, this repository's workflows and the
 // examples' workflows) names the gitleaks version refPins holds, checks
 // the Linux archive against its SHA-256, and the Windows archive where it
-// downloads one. The only checksums these files carry are gitleaks's, so
+// downloads one. The only checksums these files carry are gitleaks's,
+// and git-cliff's in install-tools, declared as GIT_CLIFF_*_SHA256, so
 // any other SHA-256 in a file that installs gitleaks is a stale or
 // mistyped pin.
 func TestGitleaksInstallsMatchPins(t *testing.T) {
@@ -345,6 +350,11 @@ func checkGitleaksPins(t *testing.T, name, content string) {
 		t.Errorf("%s installs gitleaks without naming a version", name)
 	}
 	pinned := map[string]bool{refPins.GitleaksLinuxSHA256: true, refPins.GitleaksWindowsSHA256: true}
+	if name == ".github/actions/install-tools/action.yml" {
+		for _, m := range gitCliffSHA256RE.FindAllStringSubmatch(content, -1) {
+			pinned[m[1]] = true
+		}
+	}
 	for _, m := range checksumRE.FindAllStringSubmatch(content, -1) {
 		if !pinned[m[1]] {
 			t.Errorf("%s checks SHA-256 %s, which is neither gitleaks archive's in the pin table", name, m[1])

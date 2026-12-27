@@ -162,6 +162,20 @@ linters:
           deny:
             - pkg: github.com/Manual-debuger/VibeConform
               desc: the baseline ceiling imports no package of this module (spec 0073)
+        # internal/release is this repository's own release tooling (spec
+        # 0081), a main package GoReleaser does not build. It imports no
+        # package of this module. Its tests also import internal/testkit,
+        # in the same lax mode as the doctor rule; the testkit-importers
+        # rule keeps testkit out of its other files.
+        release:
+          list-mode: lax
+          files:
+            - "**/internal/release/**"
+          allow:
+            - github.com/Manual-debuger/VibeConform/internal/testkit$
+          deny:
+            - pkg: github.com/Manual-debuger/VibeConform
+              desc: the release tooling imports no package of this module (spec 0081)
     revive:
       rules:
         - name: exported

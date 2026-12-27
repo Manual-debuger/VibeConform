@@ -154,10 +154,40 @@ jobs:
       - name: task secrets
         run: task secrets
 
+  # The commit convention in AGENTS.md (spec 0081): every commit of a
+  # pull request, from the merge base to the head, so that one made with
+  # hooks skipped is still caught. On a push to main the steps skip and
+  # the job succeeds; the history before the convention is never checked.
+  commits:
+    name: commit messages
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout
+        if: github.event_name == 'pull_request'
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+      - name: Setup Go
+        if: github.event_name == 'pull_request'
+        uses: actions/setup-go@d8cbb8045d7f43706b9177cceb36c1f91a6644d5 # v7.1.0
+        with:
+          go-version: ${{ env.GO_VERSION }}
+      - name: Install tools
+        if: github.event_name == 'pull_request'
+        uses: ./.github/actions/install-tools
+        with:
+          tools: task
+      - name: task release:commit-msg
+        if: github.event_name == 'pull_request'
+        env:
+          BASE: ${{ github.event.pull_request.base.sha }}
+          HEAD: ${{ github.event.pull_request.head.sha }}
+        run: task release:commit-msg -- --range "$(git merge-base "$BASE" "$HEAD")..$HEAD"
+
   gate:
     name: CI / gate
     if: always()
-    needs: [lint, actionlint, mod-tidy, test, race, security, secrets]
+    needs: [lint, actionlint, mod-tidy, test, race, security, secrets, commits]
     runs-on: ubuntu-latest
     steps:
       - name: Require all upstream jobs to have succeeded
@@ -169,7 +199,8 @@ jobs:
             "${{ needs.test.result }}" \
             "${{ needs.race.result }}" \
             "${{ needs.security.result }}" \
-            "${{ needs.secrets.result }}"; do
+            "${{ needs.secrets.result }}" \
+            "${{ needs.commits.result }}"; do
             if [ "$result" != "success" ]; then
               echo "A required job did not succeed: $result"
               exit 1

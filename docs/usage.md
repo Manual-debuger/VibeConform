@@ -18,8 +18,9 @@ without Go, or build them from source.
 A `v*` tag push runs `.github/workflows/release.yml`. GoReleaser publishes
 the release, with no draft step. A tag with a `-alpha.N`, `-beta.N` or
 `-rc.N` suffix is marked "Pre-release", so a preview never becomes "Latest
-release" (`docs/decisions/0007-release-tag-naming.md`). The release has
-one archive per tool and platform, named after the binary:
+release" (`docs/decisions/0007-release-tag-naming.md`). Its notes are the
+ones git-cliff writes ("Commits and releases" under "This repository").
+The release has one archive per tool and platform, named after the binary:
 
 - `vibe_<version>_<os>_<arch>.tar.gz`, and `.zip` on Windows;
 - `vibe-guard_<version>_<os>_<arch>.tar.gz`, and `.zip` on Windows;
@@ -1920,6 +1921,68 @@ repository is an ordinary file, edited directly.
   down: a change that removes one lowers the ceiling too.
 - `Taskfile.local.yml` holds this repository's own tasks (`task build`
   and others), included optionally by `Taskfile.yml`.
+
+### Commits and releases
+
+Commit subjects in this repository follow Conventional Commits (spec
+0081): `type(scope)!: description`. The scope and `!` are optional, and
+the scope has no spaces. The types are `feat`, `fix`, `perf`,
+`refactor`, `docs`, `test`, `build`, `ci`, `chore` and `revert`. A
+breaking change, as ADR 0007's amendment of 2026-11-30 defines it, takes
+`!` before the colon or a `BREAKING CHANGE:` footer that says how to move
+past it. Merge commits and GitHub's `Revert "…"` commits are exempt, and
+Dependabot's `build(deps): …` subjects already follow the form. The
+history before spec 0081 is not checked.
+
+- lefthook's `commit-msg` hook runs `task release:commit-msg -- <file>`
+  on each message. It lets the `fixup!`, `squash!` and `amend!` commits
+  of `git commit --fixup` through, because they are squashed before a
+  pull request.
+- CI's `commit messages` job, one of the jobs `CI / gate` needs, runs
+  `task release:commit-msg -- --range <merge base>..<head>` on a pull
+  request and lists each commit outside the convention. On a push to
+  `main` it does nothing.
+
+A release follows ADR 0007: the person who pushes the tag decides the
+release, and nothing tags or pushes for them. Three tasks in
+`Taskfile.local.yml` help. They run `internal/release`, which GoReleaser
+does not build. They are not entrypoints and `task verify` runs none, so
+neither `verify` nor the audit needs git-cliff or `gh`.
+
+- `task release:next` reads the latest tag reachable from `HEAD`, by
+  semver precedence, and the commits since it. After a preview
+  `vX.Y.0-alpha.N` it prints the next preview, `vX.Y.0-alpha.(N+1)`, and
+  the release `vX.Y.0` that goes on the preview's commit. After a release
+  it prints `vX.(Y+1).0-alpha.1` when a `feat` commit or a breaking change
+  landed, and the PATCH `vX.Y.(Z+1)`, which needs no preview, when only
+  other kinds did. It lists the commits that decided.
+- `task release:check -- <candidate>` reports ADR 0007's gate for a
+  candidate tag and exits 1 when gate 1 or gate 3 fails:
+
+  | Gate | The check |
+  |---|---|
+  | 1, dogfood | PASS when every vibe release that the examples' `audit.yml` and `.claude/settings.json`, `.github/workflows/examples.yml` and this guide name is the candidate, and each `audit.yml` pins the setup action to the candidate tag's commit. Its CI part reads through `gh` whether the newest runs of the `Contract` and `Examples` workflows passed on that commit; without `gh`, when `gh` cannot reach GitHub, or when a run is still going or was cancelled by a newer push, that part is UNVERIFIED, which does not fail the check. |
+  | 2, an adopter | An item to confirm. |
+  | 3, soak | PASS when the tag is at least 7 days old and every commit on `main` (`origin/main` when the clone has it) since the tag, merge commits aside, is a `fix`, `docs`, `test` or `ci` commit, or a `build` commit that changes only files under `.github/`. It lists every other commit. It does not fetch, and prints the tip of `main` it read. |
+  | 4, release notes | An item to confirm, with `task release:notes`. |
+
+  A PATCH candidate `vX.Y.Z` (Z > 0) has no preview, so the check reports
+  gates 1 and 4 only. Its tag must exist: tag it locally, run the check,
+  and push the tag only when it passes. The commit that moves the dogfood
+  pins to a candidate lands during its soak, so give it a type the soak
+  allows, such as `ci:`.
+- `task release:notes` prints the release notes git-cliff writes with
+  `cliff.toml`, for the commits since the last release: breaking changes
+  first, with their footers, then features, fixes, performance,
+  refactors, build changes and reverts. `docs`, `test`, `ci` and `chore`
+  commits, and subjects outside the convention, are left out.
+  `task release:notes -- <tag>` prints a tag's notes: a release's cover
+  every commit since the previous release, its previews included, and a
+  preview's cover the commits since the previous tag. The release
+  workflow publishes exactly these notes, and the release snapshot
+  workflow writes both kinds on every pull request, so a broken
+  `cliff.toml` fails before a tag needs it. Install git-cliff 2.14.2,
+  the version `.github/actions/install-tools` pins for CI.
 
 ### GitHub settings set by hand
 

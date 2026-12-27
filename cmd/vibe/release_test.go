@@ -119,3 +119,30 @@ func TestReleaseBuildsBothTools(t *testing.T) { //nolint:gocognit,gocyclo // bas
 		t.Errorf("checksum file = %q, want checksums.txt", cfg.Checksum.NameTemplate)
 	}
 }
+
+// TestReleaseNotesComeFromGitCliff pins spec 0081: GoReleaser writes no
+// changelog of its own, and the release workflow hands it the notes task
+// release:notes writes with git-cliff, the notes a maintainer checks
+// before tagging.
+func TestReleaseNotesComeFromGitCliff(t *testing.T) {
+	data, err := os.ReadFile(filepath.Join("..", "..", ".goreleaser.yaml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	var raw map[string]any
+	if err := yaml.Unmarshal(data, &raw); err != nil {
+		t.Fatal(err)
+	}
+	if _, ok := raw["changelog"]; ok {
+		t.Error(".goreleaser.yaml has a changelog section; the release notes are git-cliff's (spec 0081)")
+	}
+	workflow, err := os.ReadFile(filepath.Join("..", "..", ".github", "workflows", "release.yml"))
+	if err != nil {
+		t.Fatal(err)
+	}
+	for _, want := range []string{"tools: task git-cliff", `task release:notes -- "$TAG"`, "--release-notes"} {
+		if !strings.Contains(string(workflow), want) {
+			t.Errorf("release.yml lacks %q (spec 0081)", want)
+		}
+	}
+}

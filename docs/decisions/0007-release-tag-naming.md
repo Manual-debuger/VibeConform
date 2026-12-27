@@ -6,7 +6,9 @@ Accepted. Not implemented by `vibe` — `.github/workflows/release.yml` and
 `.goreleaser.yaml` are hand-maintained, by the non-goal recorded in
 `docs/specs/0013-dogfood-self-management.md`. This document is the policy
 that governs what a human types when cutting a tag; nothing enforces it in
-code.
+code. Since spec 0081, this repository's `task release:next` suggests the
+next tag by this scheme and `task release:check` checks gates 1 and 3 of
+the release gate, but the person still picks and pushes the tag.
 
 ## Context
 
@@ -143,3 +145,39 @@ pilot in a real team repository ran on 1.0.0.
   release notes. A MINOR still asks them to read the notes.
 - The adopter gate needs a repository whose owner agrees to upgrade
   before each release. Without one, no release can be cut.
+
+## Amendment (2026-12-27, spec 0081): what the soak allows
+
+Status: accepted (2026-12-27, spec 0081, issue #275).
+
+### Context
+
+Gate 3 of the amendment of 2026-11-30 allows "only fixes and
+documentation" on `main` during the soak. Dependabot opens weekly
+`build(deps)` pull requests, and most of them bump a GitHub Action.
+Read literally, each such bump needs a new candidate, so the soak
+restarts every week and no release can be cut.
+
+### Decision
+
+1. **What the soak allows.** During the soak, a commit on `main`,
+   merge commits aside, may be of the type `fix`, `docs`, `test` or
+   `ci`, or a `build` commit that changes only files under `.github/`.
+   Any other commit, such as a `feat`, a `refactor` or a `build` commit
+   that changes the Go modules, needs a new candidate. This replaces
+   "only fixes and documentation" in gate 3. The types are those of the
+   commit convention that spec 0081 introduces (AGENTS.md).
+2. **The candidate's age** is the date of its tag: the tagger's date for
+   an annotated tag, the commit's for a lightweight one.
+
+### Consequences
+
+- `task release:check -- <candidate>` checks gate 3, and gate 1 except
+  that its CI part needs `gh`. The amendment of 2026-11-30 says "Nothing
+  checks the gate"; for gates 1 and 3 that no longer holds. Gates 2 and
+  4 are still the person's, and the check prints them as items to
+  confirm.
+- A commit whose subject does not follow the convention, which only the
+  history before spec 0081 has, is not allowed during a soak.
+- The commit that moves the dogfood pins to the candidate lands during
+  the soak, so it takes a type the soak allows, such as `ci`.

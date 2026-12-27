@@ -4,15 +4,17 @@ description: >-
   one place under .github/ that pins them (spec 0063). Go tools are built
   with go install, so the job sets up Go first. gitleaks is a release
   archive, checked against its SHA-256 before it goes on PATH, on Linux
-  and Windows runners. Go, Node, pnpm and uv stay on their setup actions.
-  The setup skill's reference CI files keep their own copies: adopters
+  and Windows runners; git-cliff is one too, on Linux runners, the only
+  ones the release workflows use. Go, Node, pnpm and uv stay on their
+  setup actions. The setup skill's reference CI files keep their own copies: adopters
   cannot use this repository's local action.
 
 inputs:
   tools:
     description: >-
       The tools to install, separated by spaces or newlines, in any order:
-      task, goimports, golangci-lint, govulncheck, actionlint, gitleaks.
+      task, goimports, golangci-lint, govulncheck, actionlint, gitleaks,
+      git-cliff.
       An unknown name fails the step.
     required: true
 
@@ -31,6 +33,8 @@ runs:
         GITLEAKS_VERSION: "8.30.1"
         GITLEAKS_LINUX_SHA256: "551f6fc83ea457d62a0d98237cbad105af8d557003051f41f3e7ca7b3f2470eb"
         GITLEAKS_WINDOWS_SHA256: "d29144deff3a68aa93ced33dddf84b7fdc26070add4aa0f4513094c8332afc4e"
+        GIT_CLIFF_VERSION: "2.14.2"
+        GIT_CLIFF_LINUX_SHA256: "24f397c733add5390fdceee3a2088588ab0d5f944ce00d34cb7029b888cf2db4"
       run: |
         # gitleaks for the secrets task in verify: a pinned release, checked
         # against its SHA-256 before it runs.
@@ -51,6 +55,21 @@ runs:
           echo "$dir" >> "$GITHUB_PATH"
         }
 
+        # git-cliff for the release notes (spec 0081): a pinned release,
+        # checked against its SHA-256 before it runs.
+        install_git_cliff() {
+          case "$RUNNER_OS" in
+            Linux) asset="git-cliff-${GIT_CLIFF_VERSION}-x86_64-unknown-linux-gnu.tar.gz" sum="$GIT_CLIFF_LINUX_SHA256" ;;
+            *) echo "::error::install-tools: no git-cliff archive is pinned for $RUNNER_OS"; return 1 ;;
+          esac
+          dir="$RUNNER_TEMP/git-cliff"
+          mkdir -p "$dir"
+          curl -fsSL --retry 3 -o "$dir/$asset" "https://github.com/orhun/git-cliff/releases/download/v${GIT_CLIFF_VERSION}/$asset"
+          echo "$sum  $dir/$asset" | sha256sum -c -
+          tar -xzf "$dir/$asset" -C "$dir" --strip-components=1 "git-cliff-${GIT_CLIFF_VERSION}/git-cliff"
+          echo "$dir" >> "$GITHUB_PATH"
+        }
+
         if [ -z "${TOOLS//[[:space:]]/}" ]; then
           echo "::error::install-tools: the tools input names no tool"
           exit 1
@@ -64,6 +83,7 @@ runs:
             govulncheck) go install "golang.org/x/vuln/cmd/govulncheck@$GOVULNCHECK_VERSION" ;;
             actionlint) go install "github.com/rhysd/actionlint/cmd/actionlint@$ACTIONLINT_VERSION" ;;
             gitleaks) install_gitleaks ;;
+            git-cliff) install_git_cliff ;;
             *) echo "::error::install-tools: unknown tool '$tool'"; exit 1 ;;
           esac
         done
