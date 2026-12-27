@@ -2,7 +2,8 @@ name: Release snapshot
 
 # Builds every release target with GoReleaser in snapshot mode, without
 # publishing, so a missing build or a broken .goreleaser.yaml fails the
-# pull request before a tag exists (spec 0054). This repository's own;
+# pull request before a tag exists (spec 0054). It writes release notes
+# with git-cliff too, so a broken cliff.toml fails as early (spec 0081). This repository's own;
 # it is not a setup-skill reference.
 
 on:
@@ -62,3 +63,15 @@ jobs:
             exit 1
           fi
           sha256sum --check --strict checksums.txt
+      - name: Install tools
+        uses: ./.github/actions/install-tools
+        with:
+          tools: task git-cliff
+      # The draft for the unreleased commits, and the notes of the latest
+      # tag, the two paths of task release:notes.
+      - name: Release notes
+        run: |
+          task release:notes
+          tag=$(git describe --tags --abbrev=0 --match 'v*')
+          echo "--- the notes of $tag"
+          task release:notes -- "$tag"

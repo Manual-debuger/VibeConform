@@ -20,6 +20,14 @@ pre-commit:
       run: task secrets:staged
       fail_text: "gitleaks found a secret in the staged changes: remove it, and rotate it if it is real."
 
+# The commit convention in AGENTS.md (spec 0081): {1} is the message file
+# git hands the hook. CI checks every commit of a pull request too, so a
+# commit made with hooks skipped is still caught.
+commit-msg:
+  commands:
+    convention:
+      run: task release:commit-msg -- {1}
+
 # verify:fast: the format check, build, lint and the tests in short mode.
 # The full suite is CI's; "task test" runs it by hand.
 #

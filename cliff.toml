@@ -1,0 +1,59 @@
+# git-cliff's configuration: the release notes of vibe and vibe-guard
+# (spec 0081). The release workflow writes the notes of the pushed tag
+# with it and hands them to GoReleaser; task release:notes prints the
+# draft for the commits since the last release.
+#
+# A release's notes cover everything since the previous release: the
+# callers pass --ignore-tags '-', so the commits of the previews fold
+# into the release. A preview's notes cover the commits since the
+# previous tag. Subjects that do not follow the commit convention
+# (AGENTS.md), such as the history before it, are left out.
+
+[changelog]
+header = ""
+# Breaking changes come first, each followed by its BREAKING CHANGE
+# footer when it has one. Then the groups the parsers below assign, in
+# the order of the numbers in their HTML comments. Non-breaking commits
+# of a skipped kind (docs, test, ci, chore) never reach the template.
+body = """
+{%- set breaking = commits | filter(attribute="breaking", value=true) -%}
+{% if breaking | length > 0 %}
+### Breaking changes
+{% for commit in breaking %}
+- {% if commit.scope %}**{{ commit.scope }}:** {% endif %}{{ commit.message | upper_first }} ({{ commit.id | truncate(length=7, end="") }})\
+{% if commit.breaking_description and commit.breaking_description != commit.message %}: {{ commit.breaking_description }}{% endif %}
+{%- endfor %}
+{% else %}
+No breaking change.
+{% endif -%}
+{% for group, group_commits in commits | filter(attribute="breaking", value=false) | group_by(attribute="group") %}
+### {{ group | striptags | trim }}
+{% for commit in group_commits %}
+- {% if commit.scope %}**{{ commit.scope }}:** {% endif %}{{ commit.message | upper_first }} ({{ commit.id | truncate(length=7, end="") }})
+{%- endfor %}
+{% endfor %}
+"""
+footer = ""
+trim = true
+
+[git]
+conventional_commits = true
+filter_unconventional = true
+split_commits = false
+# A breaking change stays in the notes even when its kind is skipped.
+protect_breaking_commits = true
+filter_commits = false
+sort_commits = "oldest"
+topo_order = false
+commit_parsers = [
+  { message = "^feat", group = "<!-- 1 -->Features" },
+  { message = "^fix", group = "<!-- 2 -->Fixes" },
+  { message = "^perf", group = "<!-- 3 -->Performance" },
+  { message = "^refactor", group = "<!-- 4 -->Refactors" },
+  { message = "^build", group = "<!-- 5 -->Build" },
+  { message = "^revert", group = "<!-- 6 -->Reverts" },
+  { message = "^(docs|test|ci|chore)", skip = true },
+  # git-cliff takes any word before the colon as a type ("guard: …"):
+  # a subject of no type in the convention is left out.
+  { message = ".*", skip = true },
+]

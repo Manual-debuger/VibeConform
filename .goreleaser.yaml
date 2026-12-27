@@ -65,13 +65,8 @@ archives:
 checksum:
   name_template: "checksums.txt"
 
-changelog:
-  sort: asc
-  filters:
-    exclude:
-      - "^docs:"
-      - "^test:"
-      - "^chore:"
+# No changelog section: the release workflow hands GoReleaser the notes
+# git-cliff writes with cliff.toml (--release-notes, spec 0081).
 
 release:
   # Published by the tag push (spec 0054, ADR 0007 amendment): no draft
